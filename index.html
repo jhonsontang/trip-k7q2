@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="旅行手帐">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅行看板</title>
+<meta name="claude:search" content="手机上查看旅行行程的看板：顶部是行程名称、日期和下一项安排，下面按天切换，每天有一张路线示意图和按时间排列的日程与交通。每一项都能一键在地图里导航。类似登机牌加行程单的旅行日程表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=ZCOOL+KuaiLe&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbf7ee,#241f1a);--paper:light-dark(#fffdf7,#2d2721);--ink:light-dark(#3a332c,#efe6d6);--muted:light-dark(#8a7f72,#b3a690);
+  --line:light-dark(#e3d9c6,#4a4036);--dot:light-dark(#e2d6c0,#3b332b);--card:light-dark(#fffdf7,#2d2721);
+  --sakura:#f2a7b5;--matcha:#9dbb8a;--sora:#8fbcd4;--kinako:#e6c36a;--fuji:#b9a5d6;--shu:#d9534f;--accent:#d9534f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.65 "Zen Maru Gothic","PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip;
+  background:var(--bg) radial-gradient(var(--dot) 1.2px,transparent 1.3px) 0 0/18px 18px}
+a{color:inherit}
+.hand{font-family:"Klee One","ZCOOL KuaiLe",cursive}
+.wrap{max-width:760px;margin:0 auto}
+header{padding:30px 16px 8px}
+.cover{position:relative;background:var(--paper);border-radius:6px;padding:28px 20px 22px;box-shadow:0 1px 0 var(--line),0 8px 22px -14px rgba(60,40,20,.45)}
+.cover .sub{padding-right:84px}
+.tape{position:absolute;width:96px;height:26px;opacity:.85;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px),var(--c,var(--sakura))}
+.tape.l{top:-11px;left:18px;transform:rotate(-6deg)}.tape.r{top:-9px;right:22px;transform:rotate(5deg);--c:var(--matcha)}
+h1{font:400 clamp(30px,7.5vw,44px)/1.15 "ZCOOL KuaiLe","Klee One",cursive;margin:4px 0 10px;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:15px}
+.stamp{position:absolute;right:16px;bottom:14px;width:74px;height:74px;border:2px solid var(--shu);border-radius:50%;color:var(--shu);
+  display:grid;place-items:center;text-align:center;font:600 12px/1.25 "Klee One",cursive;transform:rotate(-12deg);opacity:.8}
+.next{position:relative;margin:22px 6px 4px;background:#fff3b8;color:#3a332c;padding:16px 16px 14px;display:flex;gap:14px;align-items:center;
+  transform:rotate(-1.2deg);box-shadow:0 10px 16px -12px rgba(60,40,20,.55)}
+.next::before{content:"";position:absolute;top:-10px;left:50%;width:80px;height:22px;margin-left:-40px;background:var(--sora);opacity:.8;transform:rotate(3deg)}
+.next b{display:block;font-size:17px;line-height:1.4}
+.next .when{flex:none;white-space:nowrap;font:600 30px/1.05 "Klee One",cursive;text-align:center;border-right:2px dashed #c9b98a;padding-right:14px}
+.next .when small{display:block;font-size:12px;font-weight:400;opacity:.75;white-space:nowrap}
+.next .lab{font-size:12px;color:#8a7f72}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(4px)}
+.days{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 16px 0;scrollbar-width:none;border-bottom:2px solid var(--line)}
+.days a{flex:none;scroll-snap-align:start;text-decoration:none;border-radius:10px 10px 0 0;padding:8px 14px;min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap;
+  font:600 15px "Klee One",cursive;background:color-mix(in srgb,var(--c) 45%,var(--paper));color:var(--ink);margin-bottom:-2px;border:2px solid var(--line);border-bottom:0}
+.days a:nth-child(5n+1){--c:var(--sakura)}.days a:nth-child(5n+2){--c:var(--matcha)}.days a:nth-child(5n+3){--c:var(--sora)}.days a:nth-child(5n+4){--c:var(--kinako)}.days a:nth-child(5n){--c:var(--fuji)}
+.days a[aria-current=true]{background:var(--paper);padding-bottom:12px;box-shadow:inset 0 4px 0 var(--c)}
+.days a .today{width:8px;height:8px;border-radius:50%;background:var(--shu)}
+main{padding:0 16px 40px}
+.page{background:var(--paper);border:2px solid var(--line);border-top:0;border-radius:0 0 6px 6px;padding:18px 16px 8px}
+.map{margin:0 0 6px;border-radius:4px;overflow:hidden;position:relative;
+  background:var(--paper) linear-gradient(var(--dot) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--dot) 1px,transparent 1px) 0 0/22px 22px;border:1px dashed var(--line)}
+.map svg{display:block;width:100%;height:auto}
+.maprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0 14px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--sakura);color:#3a332c;text-decoration:none;font:600 15px "Klee One",cursive;border:2px solid #3a332c;box-shadow:2px 2px 0 #3a332c}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:58px 1fr auto;gap:10px;padding:14px 0;border-bottom:2px dotted var(--line);align-items:start}
+li.past{opacity:.45}
+li.now .nm span{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--kinako) 70%,transparent) 55%)}
+.tm{font:600 19px/1.15 "Klee One",cursive}
+.tm small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+.nm{font-weight:700;font-size:16px;line-height:1.4;display:flex;gap:8px;align-items:baseline}
+.nm i{flex:none;width:24px;height:24px;border-radius:50%;color:#3a332c;font:700 12px "Klee One",cursive;display:inline-grid;place-items:center;transform:translateY(4px);border:1.5px solid #3a332c}
+.ds{color:var(--muted);font-size:13px;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{font-size:12px;border:1px dashed var(--muted);border-radius:4px;padding:0 6px;color:var(--muted)}
+.chips .ok{color:var(--shu);border:1.5px solid var(--shu);border-radius:50%;padding:2px 6px;transform:rotate(-8deg);font-weight:700}
+.gos{display:flex;flex-direction:column;gap:6px}.btns{display:flex;gap:8px;flex-wrap:wrap}.btn[hidden]{display:none}
+.btn.amap{background:#cfe2ec}.go.amap{background:#e8f1f6;color:#3a332c;font-size:13px;min-height:36px}
+.go{font:600 14px "Klee One",cursive;text-decoration:none;border:1.5px solid var(--ink);border-radius:8px;min-height:44px;min-width:52px;display:grid;place-items:center;background:var(--paper)}
+.warn{color:var(--shu);font-size:13px;padding:6px 0 0 68px}
+footer{color:var(--muted);font-size:13px;padding:0 16px 32px}
+@media (prefers-reduced-motion:no-preference){.days{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="cover"><span class="tape l"></span><span class="tape r"></span>
+    <h1 id="title">旅行看板</h1>
+    <div class="sub" id="sub"></div>
+    <div class="stamp" id="stamp"></div>
+  </div>
+  <div class="next" id="next" hidden></div>
+</div></header>
+<nav><div class="wrap"><div class="days" id="days"></div></div></nav>
+<main class="wrap"><div class="page">
+  <div class="map" id="map"></div>
+  <div class="maprow"><span id="mapnote"></span><span class="btns"><a class="btn" id="dayroute" target="_blank" rel="noopener">Google</a><a class="btn amap" id="dayamap" target="_blank" rel="noopener">高德</a></span></div>
+  <ol id="list"></ol>
+</div></main>
+<footer class="wrap" id="foot"></footer>
+<script>
+{
+const DATA = {"trips": [{"id": "T001", "name": "五月旅行：布达佩斯 · 西安", "dest": "匈牙利 布达佩斯 → 中国 西安", "start": "2027-05-11", "end": "2027-05-29", "tz": "Europe/Budapest", "budget": null, "cur": "EUR"}], "items": [{"k": "move", "trip": "T001", "date": "2027-05-11", "start": "17:00", "end": "19:00", "edate": "2027-05-11", "type": "交通", "mode": "航班", "no": "KL1369", "from": "阿姆斯特丹史基浦机场 AMS", "flat": 52.3105, "flng": 4.7683, "to": "布达佩斯机场 BUD T2", "tlat": 47.4333, "tlng": 19.2617, "ref": "", "cost": 173.0, "cur": "EUR", "status": "计划", "note": "KLM 航班，HOP 执飞，Embraer 190；Light 经济舱 12000 里程 + EUR 173；含 1 件 23kg 托运；不可退；未预订"}, {"k": "move", "trip": "T001", "date": "2027-05-11", "start": "19:45", "end": "20:15", "edate": "2027-05-11", "type": "交通", "mode": "打车", "no": "", "from": "布达佩斯机场 BUD T2", "flat": 47.4333, "flng": 19.2617, "to": "W Budapest", "tlat": 47.5025, "tlng": 19.0598, "ref": "", "cost": null, "cur": "EUR", "status": "计划", "note": "落地取行李后去酒店，时间按估算", "route": [[47.43303, 19.26185], [47.43253, 19.26103], [47.43203, 19.26084], [47.43005, 19.26125], [47.42804, 19.26233], [47.42625, 19.26221], [47.42599, 19.26205], [47.42421, 19.26449], [47.42342, 19.26461], [47.42283, 19.26421], [47.42127, 19.26041], [47.41872, 19.25607], [47.4181, 19.25404], [47.41801, 19.2526], [47.41817, 19.25098], [47.41972, 19.24592], [47.42053, 19.244], [47.42236, 19.2412], [47.43608, 19.22588], [47.43893, 19.22199], [47.45001, 19.20327], [47.45209, 19.19889], [47.45306, 19.1959], [47.45786, 19.17658], [47.46158, 19.16879], [47.46207, 19.16721], [47.46214, 19.16473], [47.46123, 19.16088], [47.46113, 19.15936], [47.46209, 19.15561], [47.46244, 19.15203], [47.46358, 19.14746], [47.46418, 19.1416], [47.46617, 19.1324], [47.46622, 19.13041], [47.46569, 19.12632], [47.46576, 19.12536], [47.4716, 19.10978], [47.4759, 19.09762], [47.47905, 19.08971], [47.4798, 19.08708], [47.48633, 19.06871], [47.48963, 19.06189], [47.49172, 19.06147], [47.49416, 19.06021], [47.49575, 19.05906], [47.49766, 19.05516], [47.49795, 19.05488], [47.49951, 19.05485], [47.50268, 19.05954]]}, {"k": "stop", "trip": "T001", "date": "2027-05-11", "start": "20:30", "end": "", "type": "住宿", "name": "W Budapest 入住", "addr": "Andrássy út 25, 1061 Budapest", "lat": 47.5025, "lng": 19.0598, "ref": "", "cost": null, "cur": "EUR", "status": "计划", "note": "住 2 晚；落地后入住"}, {"k": "stop", "trip": "T001", "date": "2027-05-13", "start": "09:00", "end": "", "type": "住宿", "name": "W Budapest 退房", "addr": "Andrássy út 25, 1061 Budapest", "lat": 47.5025, "lng": 19.0598, "ref": "", "cost": null, "cur": "EUR", "status": "计划", "note": "按 12:30 起飞往前推；退房后直接去机场"}, {"k": "move", "trip": "T001", "date": "2027-05-13", "start": "09:15", "end": "09:50", "edate": "2027-05-13", "type": "交通", "mode": "打车", "no": "", "from": "W Budapest", "flat": 47.5025, "flng": 19.0598, "to": "布达佩斯机场 BUD T2", "tlat": 47.4333, "tlng": 19.2617, "ref": "", "cost": null, "cur": "EUR", "status": "计划", "note": "约 35 分钟车程；到机场约 09:50，比起飞早 2 小时 40 分", "route": [[47.50268, 19.05954], [47.49951, 19.05485], [47.49765, 19.05475], [47.49547, 19.05905], [47.49156, 19.06137], [47.48966, 19.06175], [47.48633, 19.06871], [47.47909, 19.08909], [47.46576, 19.12536], [47.46569, 19.12632], [47.46622, 19.13041], [47.46617, 19.1324], [47.46418, 19.1416], [47.46358, 19.14746], [47.46244, 19.15203], [47.46209, 19.15561], [47.46113, 19.15936], [47.46123, 19.16088], [47.46214, 19.16473], [47.46207, 19.16721], [47.46158, 19.16879], [47.45786, 19.17658], [47.45306, 19.1959], [47.45209, 19.19889], [47.45001, 19.20327], [47.44217, 19.21648], [47.43714, 19.22443], [47.42184, 19.24168], [47.42068, 19.24324], [47.41965, 19.24587], [47.41811, 19.25083], [47.41792, 19.25221], [47.41797, 19.25384], [47.41857, 19.256], [47.42165, 19.26155], [47.42179, 19.26284], [47.42128, 19.26462], [47.4215, 19.26545], [47.42206, 19.26563], [47.42407, 19.26518], [47.4254, 19.26294], [47.42614, 19.26272], [47.42653, 19.26233], [47.42721, 19.2624], [47.42887, 19.26333], [47.4293, 19.26341], [47.43024, 19.2632], [47.43051, 19.26348], [47.43133, 19.26341], [47.43236, 19.26366], [47.43304, 19.26279], [47.43303, 19.26185]]}, {"k": "move", "trip": "T001", "date": "2027-05-13", "start": "12:30", "end": "14:20", "edate": "2027-05-14", "type": "交通", "mode": "航班", "no": "上航/东航 经 PVG", "from": "布达佩斯机场 BUD T2", "flat": 47.4333, "flng": 19.2617, "to": "西安咸阳国际机场 XIY", "tlat": 34.4471, "tlng": 108.7516, "ref": "", "cost": null, "cur": "EUR", "status": "计划", "note": "5/14 14:20 到达西安（北京时间），全程 19 小时 50 分，浦东转机时间较长；商务舱，每人 2 件托运；2 人往返 €3,513 起（Google Flights），未预订"}, {"k": "stop", "arr": true, "trip": "T001", "date": "2027-05-14", "start": "14:20", "end": "", "type": "交通", "name": "抵达 西安咸阳国际机场 XIY", "addr": "航班 上航/东航 经 PVG，05-13 12:30 从 布达佩斯机场 BUD T2 出发", "lat": 34.4471, "lng": 108.7516, "ref": "", "cost": null, "cur": "", "status": "计划", "note": ""}, {"k": "move", "trip": "T001", "date": "2027-05-28", "start": "13:30", "end": "08:05", "edate": "2027-05-29", "type": "交通", "mode": "航班", "no": "东航/上航 经 PVG", "from": "西安咸阳国际机场 XIY", "flat": 34.4471, "flng": 108.7516, "to": "布达佩斯机场 BUD T2", "tlat": 47.4333, "tlng": 19.2617, "ref": "", "cost": null, "cur": "EUR", "status": "计划", "note": "5/29 08:05 到达布达佩斯，全程 24 小时 35 分，浦东转机时间较长；商务舱，每人 2 件托运；与去程同一张往返票，未预订"}, {"k": "stop", "arr": true, "trip": "T001", "date": "2027-05-29", "start": "08:05", "end": "", "type": "交通", "name": "抵达 布达佩斯机场 BUD T2", "addr": "航班 东航/上航 经 PVG，05-28 13:30 从 西安咸阳国际机场 XIY 出发", "lat": 47.4333, "lng": 19.2617, "ref": "", "cost": null, "cur": "", "status": "计划", "note": ""}], "built": "2026-12-20 22:35"};
+const COL = {景点:'#8fbcd4',餐饮:'#f2a7b5',住宿:'#b9a5d6',活动:'#e6c36a',购物:'#f5b98a',其它:'#d8cfc0',交通:'#9dbb8a'};
+const MODE = {航班:'飞机',高铁:'高铁',火车:'火车',地铁:'地铁',公交:'巴士',打车:'打车',步行:'步行',自驾:'自驾',轮渡:'轮渡'};
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const wk = d => '日一二三四五六'[new Date(d + 'T12:00:00').getDay()];
+const pad = n => String(n).padStart(2, '0');
+
+const trip = DATA.trips.find(t => DATA.items.some(i => i.trip === t.id && (i.date >= nowKey(t.tz).slice(0, 10)))) || DATA.trips[0] || {};
+const items = DATA.items.filter(i => !trip.id || i.trip === trip.id);
+function dayRange(a, b) { const out = []; if (!a || !b) return out; for (let d = new Date(a + 'T12:00:00Z'); d.toISOString().slice(0, 10) <= b && out.length < 60; d.setUTCDate(d.getUTCDate() + 1)) out.push(d.toISOString().slice(0, 10)); return out; }
+const dates = [...new Set(items.map(i => i.date).concat(dayRange(trip.start, trip.end)))].sort();
+
+function nowKey(tz) {
+  try { return new Intl.DateTimeFormat('sv-SE', {timeZone: tz || undefined, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date()).replace(',', ''); }
+  catch { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+}
+const title = i => i.k === 'move' ? `${i.from} → ${i.to}` : i.name;
+const gmap = (lat, lng, q) => lat != null ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+// 高德地图：iPhone / 安卓上直接用高德 App 的链接（iosamap:// / androidamap://）调起 App，
+// 两秒内没跳走（比如没装高德）再打开网页版；电脑上直接打开网页版。坐标是 WGS84，dev=1 让高德自己纠偏。
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), AND = /Android/.test(UA);
+const AS = IOS ? 'iosamap://' : 'androidamap://', SRC = 'sourceApplication=trip-planner';
+const AMAP_MODE = {打车: 'car', 自驾: 'car', 步行: 'walk', 骑行: 'ride'}, AMAP_T = {car: 0, bus: 1, walk: 2, ride: 3};
+const ap = (lat, lng, name) => `${lng},${lat},${encodeURIComponent(name || '')}`;
+const amapWeb = {
+  pt: (lat, lng, q) => lat != null ? `https://uri.amap.com/marker?position=${lng},${lat}&name=${encodeURIComponent(q || '')}&coordinate=wgs84&callnative=1&src=trip-planner`
+    : `https://uri.amap.com/search?keyword=${encodeURIComponent(q)}&callnative=1&src=trip-planner`,
+  dir: (a, b, mode, via) => `https://uri.amap.com/navigation?from=${ap(a.lat, a.lng, a.name)}&to=${ap(b.lat, b.lng, b.name)}${via ? `&via=${ap(via.lat, via.lng, via.name)}` : ''}&mode=${mode}&coordinate=wgs84&callnative=1&src=trip-planner`
+};
+const amapApp = {
+  pt: (lat, lng, q) => lat != null ? `${AS}viewMap?${SRC}&poiname=${encodeURIComponent(q || '')}&lat=${lat}&lon=${lng}&dev=1`
+    : `${AS}poi?${SRC}&name=${encodeURIComponent(q)}&dev=0`,
+  dir: (a, b, mode) => `${AS}path?${SRC}&slat=${a.lat}&slon=${a.lng}&sname=${encodeURIComponent(a.name || '')}&dlat=${b.lat}&dlon=${b.lng}&dname=${encodeURIComponent(b.name || '')}&dev=1&t=${AMAP_T[mode] ?? 0}`
+};
+// 返回 [App 链接或网页链接, 网页链接]
+const amap = (lat, lng, q) => { const w = amapWeb.pt(lat, lng, q); return [IOS || AND ? amapApp.pt(lat, lng, q) : w, w]; };
+const amapDir = i => {
+  if (i.mode === '航班' || i.flat == null || i.tlat == null) return amap(i.flat ?? i.tlat, i.flng ?? i.tlng, i.flat != null ? i.from : i.to);
+  const a = {lat: i.flat, lng: i.flng, name: i.from}, b = {lat: i.tlat, lng: i.tlng, name: i.to}, m = AMAP_MODE[i.mode] || 'bus';
+  const w = amapWeb.dir(a, b, m); return [IOS || AND ? amapApp.dir(a, b, m) : w, w];
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('a[data-web]');
+  if (!el || !(IOS || AND)) return;
+  // 在当前页面直接跳 App 链接（新标签页里 iOS 不会调起 App）；两秒后还在本页就改开网页版
+  e.preventDefault();
+  const web = el.dataset.web;
+  location.href = el.href;
+  setTimeout(() => { if (!document.hidden) location.href = web; }, 2000);
+});
+const gdir = i => {
+  const o = i.flat != null ? `${i.flat},${i.flng}` : i.from, d = i.tlat != null ? `${i.tlat},${i.tlng}` : i.to;
+  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(d)}${i.mode === '航班' ? '' : '&travelmode=transit'}`;
+};
+
+$('title').textContent = trip.name || '旅行看板';
+$('sub').textContent = [trip.dest, trip.start && `${trip.start.slice(5)} 至 ${trip.end.slice(5)}`, `${dates.length} 天 · ${items.filter(i => !i.arr).length} 项安排`].filter(Boolean).join(' · ');
+$('stamp').textContent = trip.start ? `${+trip.start.slice(5,7)}/${+trip.start.slice(8)} – ${+trip.end.slice(5,7)}/${+trip.end.slice(8)}` : '';
+$('foot').textContent = `数据快照：${DATA.built}，来自 OneDrive/travel/旅行计划.xlsx。改了 Excel 后让 Claude “更新手机看板”即可。`;
+
+function header() {
+  const nk = nowKey(trip.tz), nx = items.find(i => `${i.date} ${i.start}` > nk);
+  const el = $('next');
+  if (!nx) { el.hidden = true; return; }
+  el.hidden = false;
+  const sameDay = nx.date === nk.slice(0, 10);
+  el.innerHTML = `<div class="when">${nx.start ? esc(nx.start) : '<span style="font-size:18px">时间待定</span>'}<small>${sameDay ? '今天' : esc(nx.date.slice(5)) + ' 周' + wk(nx.date)}</small></div>
+    <div><span class="lab">下一项 ✎</span><b>${esc(title(nx))}</b><span style="font-size:13px;opacity:.85">${esc(nx.k === 'move' ? [MODE[nx.mode] || nx.mode, nx.no].filter(Boolean).join(' ') : nx.addr)}</span></div>`;
+}
+
+function pick() {
+  const h = location.hash.match(/^#d(\d+)$/);
+  if (h && dates[h[1] - 1]) return dates[h[1] - 1];
+  const today = nowKey(trip.tz).slice(0, 10);
+  return dates.includes(today) ? today : dates[0];
+}
+
+function gc(a, b, n = 64) { // 大圆航线，a/b 为 [纬度, 经度]
+  const r = Math.PI / 180, [p1, l1, p2, l2] = [a[0] * r, a[1] * r, b[0] * r, b[1] * r];
+  const v = (p, l) => [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)];
+  const A = v(p1, l1), B = v(p2, l2), w = Math.acos(Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]));
+  if (w < 1e-6) return [a, b];
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, s1 = Math.sin((1 - t) * w) / Math.sin(w), s2 = Math.sin(t * w) / Math.sin(w);
+    const x = s1 * A[0] + s2 * B[0], y = s1 * A[1] + s2 * B[1], z = s1 * A[2] + s2 * B[2];
+    out.push([Math.atan2(z, Math.hypot(x, y)) / r, Math.atan2(y, x) / r]);
+  }
+  return out;
+}
+function bow(a, b, f = .12, n = 24) { // 没有路网数据时画一条轻微弯曲的线
+  const dy = b[0] - a[0], dx = b[1] - a[1], out = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, h = 4 * f * t * (1 - t);
+    out.push([a[0] + dy * t + dx * h, a[1] + dx * t - dy * h]);
+  }
+  return out;
+}
+
+function sketch(day) {
+  // 当天的点：景点坐标 + 交通的起终点；离中心太远的（比如航班出发地）不放进取景框
+  const pts = [], legs = [], anchors = [];
+  day.forEach((i, n) => {
+    if (i.k === 'stop' && i.lat != null) {
+      pts.push({x: i.lng, y: i.lat, n: n + 1, c: COL[i.type] || COL.其它, label: i.name});
+      anchors.push([[i.lat, i.lng], [i.lat, i.lng]]);
+    }
+    if (i.k === 'move') {
+      if (i.flat != null) pts.push({x: i.flng, y: i.flat, n: n + 1, c: COL.交通, label: i.from});
+      if (i.tlat != null) pts.push({x: i.tlng, y: i.tlat, n: null, c: COL.交通, label: i.to});
+      if (i.flat != null && i.tlat != null) {
+        const a = [i.flat, i.flng], b = [i.tlat, i.tlng];
+        const kind = i.mode === '航班' ? 'fly' : i.route ? (i.mode === '步行' ? 'walk' : 'road') : 'rail';
+        legs.push({kind, pts: i.mode === '航班' ? gc(a, b) : i.route || bow(a, b)});
+        anchors.push([a, b]);
+      } else if (i.flat != null) anchors.push([[i.flat, i.flng], [i.flat, i.flng]]);
+      else if (i.tlat != null) anchors.push([[i.tlat, i.tlng], [i.tlat, i.tlng]]);
+    }
+  });
+  if (!pts.length) return {svg: '', note: '当天没有坐标，地图示意图从略。'};
+  const med = a => a.slice().sort((p, q) => p - q)[Math.floor(a.length / 2)];
+  const cx = med(pts.map(p => p.x)), cy = med(pts.map(p => p.y));
+  const near = pts.filter(p => Math.hypot(p.x - cx, p.y - cy) < 2.5);
+  const far = [...new Set(pts.filter(p => !near.includes(p)).map(p => p.label))];
+  const k = Math.cos(cy * Math.PI / 180);
+  // 取景框也包含路线本身在附近的部分，避免绕路的路段被切掉
+  const box = near.map(p => [p.x * k, p.y]);
+  legs.filter(l => l.kind !== 'fly').forEach(l => l.pts.forEach(q => { if (Math.hypot(q[1] - cx, q[0] - cy) < 2.5) box.push([q[1] * k, q[0]]); }));
+  let x0 = Math.min(...box.map(p => p[0])), x1 = Math.max(...box.map(p => p[0]));
+  let y0 = Math.min(...box.map(p => p[1])), y1 = Math.max(...box.map(p => p[1]));
+  const span = Math.max(x1 - x0, y1 - y0, 0.01);
+  const W = 800, H = 460, m = 70, sc = Math.min((W - 2 * m) / Math.max(x1 - x0, span * .3), (H - 2 * m) / Math.max(y1 - y0, span * .3));
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  const P = p => [W / 2 + (p.x * k - mx) * sc, H / 2 - (p.y - my) * sc];
+  const PL = ll => ll.map(q => P({x: q[1], y: q[0]}).map(v => v.toFixed(1)).join(',')).join(' ');
+  // 两项之间没有交通记录的，用浅色虚线连起来
+  let conn = '';
+  for (let j = 1; j < anchors.length; j++) {
+    const a = anchors[j - 1][1], b = anchors[j][0];
+    if (Math.hypot(a[0] - b[0], (a[1] - b[1]) * k) > 0.0005) conn += `<polyline points="${PL(bow(a, b, .08, 12))}"/>`;
+  }
+  const STY = {
+    road: 'stroke="#6f9a5e" stroke-width="7"', walk: 'stroke="#6f9a5e" stroke-width="5" stroke-dasharray="1 10"',
+    rail: 'stroke="#5f93b0" stroke-width="5" stroke-dasharray="14 6"', fly: 'stroke="#5f93b0" stroke-width="3.5" stroke-dasharray="10 8"'
+  };
+  const lines = legs.map(l => (l.kind === 'road' ? `<polyline points="${PL(l.pts)}" stroke="var(--paper)" stroke-width="11"/>` : '') +
+    `<polyline points="${PL(l.pts)}" ${STY[l.kind]}/>`).join('');
+  // 航线在取景框边缘画一个小飞机
+  const planes = legs.filter(l => l.kind === 'fly').map(l => {
+    let xy = l.pts.map(q => P({x: q[1], y: q[0]}));
+    const M = 40, inside = ([x, y]) => x > M && x < W - M && y > M && y < H - M;
+    if (inside(xy[0]) === inside(xy[xy.length - 1])) return '';   // 整段都在框内或框外就不画
+    if (inside(xy[0])) xy = xy.reverse();                          // 统一成“从框外飞进来”
+    const j = xy.findIndex(inside), A = xy[j - 1], B = xy[j];
+    let t = 0; for (let i = 1; i <= 400; i++) { const q = [A[0] + (B[0] - A[0]) * i / 400, A[1] + (B[1] - A[1]) * i / 400]; if (inside(q)) { t = i / 400; break; } }
+    const q = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+    const out = inside(l.pts.map(q => P({x: q[1], y: q[0]}))[0]);  // 起点在框内 = 飞出去
+    const ang = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI + (out ? 180 : 0);
+    return `<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${ang.toFixed(0)}) scale(1.5)"><path class="pl" d="M12 0 L-4 -3 L-8 -11 L-11 -11 L-7 -2 L-12 -2 L-14 -6 L-16 -6 L-15 0 L-16 6 L-14 6 L-12 2 L-7 2 L-11 11 L-8 11 L-4 3 Z"/></g>`;
+  }).join('');
+  const grid = [1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="${i * W / 8}" y1="0" x2="${i * W / 8}" y2="${H}"/>`).join('') + [1, 2, 3].map(i => `<line x1="0" y1="${i * H / 4}" x2="${W}" y2="${i * H / 4}"/>`).join('');
+  const seen = new Set();
+  const dots = near.map(p => {
+    const [x, y] = P(p), key = `${Math.round(x / 24)},${Math.round(y / 24)}`, dup = seen.has(key); seen.add(key);
+    const lab = dup ? '' : (x > W * 0.6 ? `<text x="${x - 25}" y="${y + 8}" class="lb" text-anchor="end">` : `<text x="${x + 25}" y="${y + 8}" class="lb">`) + `${esc(p.label.length > 8 ? p.label.slice(0, 8) + '…' : p.label)}</text>`;
+    return p.n ? `<circle cx="${x}" cy="${y}" r="19" fill="${p.c}" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${y + 6.5}" class="nb">${p.n}</text>${lab}`
+               : `<circle cx="${x}" cy="${y}" r="9" fill="${p.c}" stroke="var(--ink)" stroke-width="2"/>${lab}`;
+  }).join('');
+  const kmPerPx = 111 / sc; const bar = [0.5, 1, 2, 5, 10, 20, 50].find(v => v / kmPerPx > 60) || 50;
+  const kinds = new Set(legs.map(l => l.kind));
+  const desc = [kinds.has('road') && '绿线为大致行车路线', kinds.has('walk') && '绿色点线为步行路线', kinds.has('rail') && '蓝色长虚线为火车/地铁示意', kinds.has('fly') && '蓝色虚线为航线'].filter(Boolean);
+  return {
+    svg: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="当天路线示意图">
+      <style>.lb{font:600 24px "Klee One","Zen Maru Gothic",sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--paper);stroke-width:7px}.nb{font:700 19px "Zen Maru Gothic",sans-serif;fill:#3a332c;text-anchor:middle}.pl{fill:#5f93b0;stroke:var(--paper);stroke-width:2px;paint-order:stroke}</style>
+      <g stroke="currentColor" opacity=".06">${grid}</g>
+      <g fill="none" stroke="var(--ink)" stroke-opacity=".3" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round">${conn}</g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">${lines}</g>
+      ${planes}
+      ${dots}
+      <g transform="translate(20 ${H - 20})" opacity=".6"><line x1="0" y1="0" x2="${(bar / kmPerPx).toFixed(1)}" y2="0" stroke="currentColor" stroke-width="2"/><text x="0" y="-6" style="font:20px 'Klee One',sans-serif;fill:currentColor">${bar} km</text></g>
+    </svg>`,
+    note: [desc.join('，'), far.length ? `远处的 ${far.join('、')} 不在图内` : ''].filter(Boolean).join('；') || '示意图，非实际比例底图'
+  };
+}
+
+function render() {
+  const cur = pick(), nk = nowKey(trip.tz), today = nk.slice(0, 10);
+  $('days').innerHTML = dates.map((d, i) => `<a href="#d${i + 1}" aria-current="${d === cur}">${d === today ? '<span class="today"></span>' : ''}D${i + 1} · ${d.slice(5)} 周${wk(d)}</a>`).join('');
+  const day = items.filter(i => i.date === cur);
+  const sk = sketch(day);
+  $('map').innerHTML = sk.svg; $('map').hidden = !sk.svg; $('mapnote').textContent = sk.note;
+  // 当天要去的点：景点 + 地面交通的起终点（航班不算），相邻重复的去掉
+  const sp = [];
+  const addp = (lat, lng, name) => { if (lat == null) return; const l = sp.at(-1); if (!l || Math.hypot(l.lat - lat, l.lng - lng) > 0.0005) sp.push({lat, lng, name}); };
+  day.forEach(i => { if (i.k === 'stop') addp(i.lat, i.lng, i.name); else if (i.mode !== '航班') { addp(i.flat, i.flng, i.from); addp(i.tlat, i.tlng, i.to); } });
+  const stops = sp.map(p => `${p.lat},${p.lng}`), ra = $('dayamap');
+  if (sp.length >= 2) {
+    ra.hidden = false;
+    const mid = sp.length > 2 ? sp[Math.floor(sp.length / 2)] : null;   // 高德 URI 只支持一个途经点
+    const w = amapWeb.dir(sp[0], sp.at(-1), 'car', mid);
+    ra.href = IOS || AND ? amapApp.dir(sp[0], sp.at(-1), 'car') : w; ra.dataset.web = w;
+  } else ra.hidden = true;
+  const r = $('dayroute');
+  if (stops.length >= 2) {
+    r.hidden = false;
+    r.href = `https://www.google.com/maps/dir/?api=1&origin=${stops[0]}&destination=${stops.at(-1)}` + (stops.length > 2 ? `&waypoints=${encodeURIComponent(stops.slice(1, -1).slice(0, 8).join('|'))}` : '');
+  } else r.hidden = true;
+
+  let prevEnd = null;
+  const mins = t => t ? +t.slice(0, 2) * 60 + +t.slice(3) : null;
+  $('list').innerHTML = day.map((i, n) => {
+    const s = mins(i.start), warn = prevEnd != null && s != null && s < prevEnd ? `<div class="warn">与上一项时间重叠 ${prevEnd - s} 分钟</div>` : '';
+    const over = i.edate && i.edate !== i.date;   // 跨天到达
+    prevEnd = over ? null : mins(i.end) ?? s;
+    const k1 = `${i.date} ${i.start}`, k2 = `${over ? i.edate : i.date} ${i.end || i.start}`;
+    const cls = k2 < nk ? 'past' : (k1 <= nk && nk <= k2 ? 'now' : '');
+    const chips = [i.status === '已预订' && '<span class="ok">已预订</span>', i.ref && `<span>预订号 ${esc(i.ref)}</span>`, i.cost && `<span>${i.cost.toLocaleString()} ${esc(i.cur)}</span>`].filter(Boolean).join('');
+    const desc = i.k === 'move' ? [MODE[i.mode] || i.mode, i.no].filter(Boolean).join(' · ') : i.addr;
+    const link = i.k === 'move' ? gdir(i) : gmap(i.lat, i.lng, i.addr || i.name);
+    return `<li class="${cls}"><div class="tm">${i.start ? esc(i.start) : '<small>待定</small>'}<small>${i.end && i.end !== i.start ? (over ? `${+i.edate.slice(5, 7)}/${+i.edate.slice(8)} ` : '') + esc(i.end) : ''}</small></div>
+      <div><div class="nm"><i style="background:${COL[i.type] || COL.其它}">${n + 1}</i><span>${esc(title(i))}</span></div>
+      <div class="ds">${esc(desc)}${i.note ? ' · ' + esc(i.note) : ''}</div>${chips ? `<div class="chips">${chips}</div>` : ''}</div>
+      <div class="gos"><a class="go" href="${esc(link)}" target="_blank" rel="noopener">${i.k === 'move' ? '路线' : '导航'}</a>${(([h, w]) => `<a class="go amap" href="${esc(h)}" data-web="${esc(w)}" target="_blank" rel="noopener">高德</a>`)(i.k === 'move' ? amapDir(i) : amap(i.lat, i.lng, i.addr || i.name))}</div></li>${warn}`;
+  }).join('') || '<li><div></div><div class="ds">这一天还没有安排。</div></li>';
+  header();
+  document.querySelector('.days [aria-current=true]')?.scrollIntoView({inline: 'center', block: 'nearest'});
+}
+addEventListener('hashchange', render);
+setInterval(render, 60000);
+render();
+}
+</script>
+</body>
+</html>
